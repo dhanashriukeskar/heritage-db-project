@@ -950,16 +950,25 @@ def reject_contribution(contribution_id):
                 WHERE Contribution_ID = %s
             """, (contribution_id,))
             mysql.connection.commit()
+
+            # Delete from admin_manages_site FIRST to break foreign key
+            cur.execute(
+                "DELETE FROM admin_manages_site WHERE Site_ID = %s", (site_id,))
+            mysql.connection.commit()
+
             cur.execute(
                 "DELETE FROM Image_Gallery WHERE Site_ID = %s", (site_id,))
             mysql.connection.commit()
+
             cur.execute(
                 "SELECT Location_ID FROM Heritage_Site WHERE Site_ID = %s",
                 (site_id,))
             loc = cur.fetchone()
+
             cur.execute(
                 "DELETE FROM Heritage_Site WHERE Site_ID = %s", (site_id,))
             mysql.connection.commit()
+
             if loc:
                 cur.execute(
                     "DELETE FROM Location WHERE Location_ID = %s", (loc[0],))
